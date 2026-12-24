@@ -1,0 +1,24 @@
+# .NET build files
+**/bin/
+**/obj/
+
+# Visual Studio and VS Code
+.vs/
+.vscode/
+
+# User-specific files
+*.user
+*.suo
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Node.js
+node_modules/
+dist/
+
+# Logs
+*.log
