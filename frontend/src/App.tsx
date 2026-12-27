@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Login from "./components/Login";
+import CandidateSearch from "./components/CandidateSearch";
 import "./App.css";
 
 function App() {
@@ -19,11 +20,7 @@ function App() {
   return (
     <>
       {token ? (
-        <div style={{ textAlign: "center", padding: "40px" }}>
-          <h1>Login Successful!</h1>
-          <p>You are authenticated.</p>
-          <button onClick={handleLogout}>Logout</button>
-        </div>
+        <CandidateSearch onLogout={handleLogout} />
       ) : (
         <Login onLoginSuccess={handleLoginSuccess} />
       )}

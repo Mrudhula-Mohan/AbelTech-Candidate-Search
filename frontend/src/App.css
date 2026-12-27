@@ -8,7 +8,7 @@
   justify-content: center;
   align-items: center;
   padding: 20px;
-  background: linear-gradient(135deg, #e0e7ff, #f3f4f6);
+  background: #f7f7f3;
 }
 
 .login-form {
@@ -16,8 +16,34 @@
   max-width: 400px;
   padding: 40px;
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e1e5e2;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.login-form h1 {
+  text-align: center;
+  color: #172b3a;
+  margin-bottom: 8px;
+}
+
+.login-form input:focus {
+  border-color: #245b55;
+}
+
+.login-form button {
+  width: 100%;
+  padding: 12px;
+  background: #245b55;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.login-form button:hover {
+  background: #172b3a;
 }
 
 .login-form h1 {
@@ -76,4 +102,339 @@
   font-size: 14px;
   margin-bottom: 15px;
   text-align: left;
+}
+/* Dashboard */
+
+.dashboard {
+  min-height: 100vh;
+  background: #f7f7f3;
+}
+
+.dashboard-header {
+  background: #172b3a;
+  color: #ffffff;
+  padding: 20px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dashboard-header h1 {
+  font-size: 24px;
+  letter-spacing: 0.5px;
+}
+
+.dashboard-header p {
+  font-size: 13px;
+  color: #b9c9ce;
+  margin-top: 4px;
+}
+
+.dashboard-header button {
+  background: transparent;
+  color: white;
+  border: 1px solid #8da5aa;
+  padding: 9px 20px;
+  cursor: pointer;
+}
+
+.dashboard-header button:hover {
+  background: #294655;
+}
+
+.dashboard-content {
+  padding: 40px 5%;
+}
+
+.dashboard-content h2 {
+  color: #172b3a;
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.dashboard-content > p {
+  color: #68777c;
+  margin-bottom: 25px;
+}
+
+.table-container {
+  overflow-x: auto;
+  margin-top: 25px;
+  background: white;
+  border: 1px solid #e1e5e2;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+th {
+  background: #eaf0ed;
+  color: #344b50;
+  padding: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+td {
+  padding: 15px;
+  border-bottom: 1px solid #e8ece9;
+  color: #3d4b4e;
+}
+
+tbody tr:hover {
+  background: #f4f8f6;
+}
+
+.error-message {
+  color: #b42318;
+}
+/* Search filters */
+
+.filter-form {
+  background: #ffffff;
+  border: 1px solid #e1e5e2;
+  padding: 24px;
+  margin-top: 28px;
+  margin-bottom: 30px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.filter-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #344b50;
+  margin-bottom: 8px;
+}
+
+.filter-field input,
+.filter-field select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccd5d1;
+  background: #ffffff;
+  border-radius: 3px;
+  color: #344b50;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.filter-actions button {
+  padding: 11px 20px;
+  border: none;
+  cursor: pointer;
+  background: #245b55;
+  color: white;
+}
+
+.filter-actions button[type="button"] {
+  background: #e8eeeb;
+  color: #344b50;
+}
+
+.filter-actions button:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 768px) {
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.education-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.checkbox-option input {
+  width: auto;
+  cursor: pointer;
+}
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  padding: 16px 0;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pagination button,
+.pagination select {
+  padding: 8px 14px;
+  border: 1px solid #d5dce0;
+  background: #ffffff;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sorting-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.sorting-controls div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sorting-controls label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #172b3a;
+}
+
+.sorting-controls select {
+  padding: 9px 12px;
+  border: 1px solid #d5dce0;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.education-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #ccd5d1;
+  background: #fafbf9;
+}
+
+.education-filter > label:first-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: #344b50;
+  margin-bottom: 4px;
+}
+
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #344b50;
+  cursor: pointer;
+}
+
+.checkbox-option input {
+  width: 15px;
+  height: 15px;
+  accent-color: #245b55;
+}
+
+.pagination {
+  flex-wrap: wrap;
+  gap: 15px;
+  border-top: 1px solid #e1e5e2;
+  color: #344b50;
+  font-size: 14px;
+}
+
+.pagination-controls {
+  flex-wrap: wrap;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #eaf0ed;
+  border-color: #245b55;
+}
+
+.sorting-controls select:focus,
+.pagination select:focus {
+  outline: 2px solid #245b55;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .dashboard-content {
+    padding: 25px 4%;
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sorting-controls {
+    justify-content: flex-start;
+  }
+
+  .pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-header {
+    padding: 16px 4%;
+  }
+
+  .dashboard-content h2 {
+    font-size: 22px;
+  }
+
+  .filter-actions {
+    flex-direction: column;
+  }
+
+  .filter-actions button {
+    width: 100%;
+  }
+
+  .sorting-controls {
+    flex-direction: column;
+  }
+
+  .sorting-controls select {
+    width: 100%;
+  }
+
+  .pagination-controls {
+    gap: 8px;
+  }
 }
