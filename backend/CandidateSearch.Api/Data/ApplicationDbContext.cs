@@ -84,6 +84,12 @@ modelBuilder.Entity<Tenant>()
     .HasMaxLength(150)
     .IsRequired();
 
+modelBuilder.Entity<Tenant>()
+    .Property(t => t.InvitationCodeHash)
+    .HasMaxLength(64)
+    .IsRequired();
+
+
 // Candidate search indexes
 modelBuilder.Entity<Candidate>()
     .HasIndex(c => new { c.TenantId, c.CreatedAt });

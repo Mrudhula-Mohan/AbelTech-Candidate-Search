@@ -28,5 +28,5 @@ public class RegisterRequest
     public string Education { get; set; } = string.Empty;
 
     [Required]
-    public int TenantId { get; set; }
+    public string InvitationCode { get; set; } = string.Empty;
 }
