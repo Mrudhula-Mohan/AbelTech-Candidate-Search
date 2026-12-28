@@ -144,6 +144,42 @@ The PostgreSQL execution plan showed that the trigram index was used for locatio
 | Python | 3.13.5 |
 | Python Requests | 2.32.4 |
 
+## Benchmark Methodology
+
+- The backend API was tested locally using a Python benchmark script.
+- Five warm-up requests were executed before each benchmark run.
+- Each benchmark run consisted of 100 HTTP requests.
+- Five concurrent workers were used to simulate concurrent requests.
+- Authentication was performed using JWT.
+- The benchmark recorded average latency, median latency,
+  P95 latency, throughput and error rate.
+- Three benchmark runs were conducted for the 1-million-record test.
+- Results represent local development environment performance
+  and may differ under production workloads.
+
+## Dataset Generation
+
+The performance dataset was generated directly in PostgreSQL
+using SQL and PostgreSQL's `generate_series()` function.
+
+- Initial dataset: 100,000 synthetic candidate records.
+- Additional dataset: 900,000 synthetic candidate records.
+- Total Tenant 1 dataset during the 1-million-record benchmark:
+  1,000,004 records, including the original test candidates.
+- Tenant 2 contained one candidate during the benchmark.
+
+Synthetic records were used to evaluate database query performance
+without relying on real candidate information.
+
+## Insertion Performance
+
+The large synthetic dataset was inserted directly into PostgreSQL
+using batch SQL operations.
+
+The insertion duration and records-per-second rate were not
+captured during dataset generation. Therefore, insertion throughput
+has not been included in the benchmark results.
+
 ### Conclusion
 
 The application successfully handled 1 million candidate records. All three post-optimisation benchmark runs completed 100 requests with zero failures.
