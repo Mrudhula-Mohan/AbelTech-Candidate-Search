@@ -28,6 +28,7 @@ Built using ASP.NET Core Web API, React, TypeScript and PostgreSQL, the applicat
 - Database-level pagination.
 - Sorting by creation date, last login date and age.
 - Case-insensitive gender and location filtering.
+- Automatically excludes the currently authenticated user's own candidate profile from search results.
 
 ### Multi-Tenancy
 - Supports multiple independent tenants.
@@ -35,6 +36,8 @@ Built using ASP.NET Core Web API, React, TypeScript and PostgreSQL, the applicat
 - Tenant identity is derived from authenticated users' JWT claims.
 - Candidate search is restricted to the authenticated user's tenant.
 - Invitation codes are stored as SHA-256 hashes rather than plain text.
+- Prevents users from overriding their tenant identity through client-supplied query parameters.
+- Excludes the authenticated user's own candidate record from search results.
 
 ### Performance Optimisation
 - Database-level filtering, counting and pagination.
@@ -226,7 +229,30 @@ Invitation codes are securely hashed using SHA-256 before being stored in the da
 
 Tenant invitation codes are provisioned separately and should not be exposed in the source repository.
 
-## 9. Performance Testing
+## 9. Test Data and Tenant Setup
+
+The application uses tenant invitation codes during registration.
+
+To register a user:
+
+1. Obtain the invitation code provisioned for the intended tenant.
+2. Send a registration request to `/api/auth/register`.
+3. Provide the required user details and invitation code.
+4. The backend validates the invitation code and assigns the corresponding tenant ID.
+5. Log in using `/api/auth/login` to obtain a JWT.
+
+For multi-tenancy verification:
+
+- Register users under at least two different tenants.
+- Authenticate using each tenant's credentials.
+- Search for candidates using the respective JWT.
+- Verify that each tenant receives only its own candidates.
+- Attempt to override the tenant ID using a query parameter and verify that the authenticated tenant remains unchanged.
+- Verify that the authenticated user's own candidate profile is excluded from search results.
+
+The large synthetic performance dataset was generated directly in PostgreSQL. Refer to `benchmarks/performance-results.md` for dataset and benchmark details.
+
+## 10. Performance Testing
 
 Performance testing was conducted using a Python benchmarking script that sends concurrent requests to the candidate search API.
 
@@ -246,25 +272,21 @@ Performance testing was conducted using a Python benchmarking script that sends 
 
 - Metrics:
 
-Average latency.
-
-Median latency.
-
-95th percentile latency (P95).
-
-Requests per second (RPS).
-
-Error rate.
+  - Average latency
+  - Median latency
+  - 95th percentile latency (P95)
+  - Requests per second (RPS)
+  - Error rate
 
 ### Running the Benchmark
 
 Ensure that the backend is running.
 
 From the repository root:
-
+```powershell
 python -m pip install requests
 python benchmarks/benchmark_search.py
-
+```
 The script prompts for login credentials and obtains a JWT before sending benchmark requests.
 
 Detailed benchmark results, hardware specifications and optimisation comparisons are available in:
@@ -276,36 +298,30 @@ benchmarks/performance-results.md
 The application uses PostgreSQL indexes to improve candidate retrieval.
 
 A GIN trigram index was introduced for location substring searches:
-
+```sql
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE INDEX IF NOT EXISTS ix_candidates_location_trgm
 ON public."Candidates"
 USING GIN ("Location" gin_trgm_ops);
-
+```
 The migration for this index is included in the repository so that it can be reproduced when setting up the database.
 
-## 10. Testing and Verification
+## 11. Testing and Verification
 
 The following areas were tested during development:
 
-User registration and login.
-
-1. Password hashing and authentication.
-
-2. JWT-protected API access.
-
-3. Unauthorized access handling.
-
-4. Candidate filtering and sorting.
-
-5. Pagination and result counts.
-
-6. Multiple tenant registration and login.
-
-7. Tenant-specific candidate search.
-
-8. Performance benchmarking with approximately one million records.
+1. User registration and login.
+2. Password hashing and authentication.
+3. JWT-protected API access.
+4. Unauthorized access handling.
+5. Candidate filtering and sorting.
+6. Database-level pagination and result counts.
+7. Multiple tenant registration and login.
+8. Tenant-specific candidate search.
+9. Candidate self-exclusion for authenticated users.
+10. Tenant isolation by attempting to override the tenant ID through query parameters.
+11. Performance benchmarking with approximately one million records.
 
 ### Performance Summary
 
@@ -321,25 +337,23 @@ The application was tested with approximately 1 million candidate records.
 Results represent the average of three benchmark runs after index optimisation.
 See `benchmarks/performance-results.md` for detailed results.
 
-## 11. Limitations and Future Improvements
+## 12. Limitations and Future Improvements
 
-Performance testing was conducted on a local development machine with approximately one million candidate records; larger-scale testing remains future work.
+- Performance testing was conducted on a local development machine with approximately one million candidate records. Testing with 10 million records remains future work.
+- Insertion duration and insertion throughput were not recorded during dataset generation.
+- Concurrent data import scenarios have not been independently benchmarked.
+- Tenant provisioning currently relies on separately managed invitation codes.
+- Further optimisation can be explored for complex combinations of search filters and exact count queries.
+- Automated integration and load-testing coverage can be expanded.
+- Additional administrative features, such as tenant management and candidate import workflows, can be introduced.
 
-Tenant provisioning currently relies on separately managed invitation codes.
-
-Further optimisation can be explored for complex combinations of search filters.
-
-Automated integration and load-testing coverage can be expanded.
-
-Additional administrative features, such as tenant management and candidate import workflows, can be introduced.
-
-## 12. AI Tool Usage Disclosure
+## 13. AI Tool Usage Disclosure
 
 AI tools were used as development assistance during the project for understanding unfamiliar technologies, exploring implementation approaches, debugging, and improving documentation.
 
 The implementation, integration and testing process involved reviewing the generated suggestions, adapting them to the application and verifying functionality through local development and API testing.
 
-## 13. Project Information
+## 14. Project Information
 
 Application: TalentScope
 Category: Multi-Tenant Recruitment Management Platform
