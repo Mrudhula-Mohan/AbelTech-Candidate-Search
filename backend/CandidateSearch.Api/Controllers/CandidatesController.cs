@@ -24,21 +24,47 @@ public class CandidatesController : ControllerBase
         [FromQuery] CandidateSearchRequest request)
     {
         // Get TenantId from the authenticated user's JWT
-        var tenantIdClaim = User.FindFirst("TenantId")?.Value;
+var tenantIdClaim = User.FindFirst("TenantId")?.Value;
 
-        if (!int.TryParse(tenantIdClaim, out var tenantId))
-        {
-            return Unauthorized(new
-            {
-                message = "Invalid tenant information."
-            });
-        }
+if (!int.TryParse(tenantIdClaim, out var tenantId))
+{
+    return Unauthorized(new
+    {
+        message = "Invalid tenant information."
+    });
+}
 
-        // Start with candidates belonging to this tenant only
-        var query = _context.Candidates
-            .AsNoTracking()
-            .Where(c => c.TenantId == tenantId);
+// Get the authenticated user's ID from the JWT
+var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
+if (!int.TryParse(userIdClaim, out var userId))
+{
+    return Unauthorized(new
+    {
+        message = "Invalid user information."
+    });
+}
+
+// Retrieve the candidate ID associated with the authenticated user
+var candidateId = await _context.Users
+    .Where(u => u.Id == userId && u.TenantId == tenantId)
+    .Select(u => (int?)u.CandidateId)
+    .SingleOrDefaultAsync();
+
+if (candidateId == null)
+{
+    return Unauthorized(new
+    {
+        message = "User candidate information not found."
+    });
+}
+// Retrieve candidates belonging to the same tenant,
+// excluding the currently authenticated user's own candidate record.
+var query = _context.Candidates
+    .AsNoTracking()
+    .Where(c =>
+        c.TenantId == tenantId &&
+        c.Id != candidateId.Value);
         // Filters will be added here in the next steps.
         // Validate age filters
 if (request.MinAge < 0 || request.MaxAge < 0 ||
