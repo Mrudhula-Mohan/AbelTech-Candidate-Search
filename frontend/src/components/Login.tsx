@@ -38,8 +38,8 @@ function Login({ onLoginSuccess }: LoginProps) {
   return (
     <div className="login-container">
       <form className="login-form" onSubmit={handleLogin}>
-        <h1>AbelTech</h1>
-        <p>Candidate Search Portal</p>
+        <h1>TalentScope</h1>
+<p>Candidate Search & Recruitment Platform</p>
 
         <label>Email Address</label>
         <input

@@ -125,8 +125,8 @@ const [sortOrder, setSortOrder] = useState("desc");
     <div className="dashboard">
       <header className="dashboard-header">
         <div>
-          <h1>AbelTech</h1>
-          <p>Candidate Search Portal</p>
+         <h1>TalentScope</h1>
+<p>Candidate Search & Recruitment Platform</p>
         </div>
 
         <button onClick={onLogout}>Logout</button>
