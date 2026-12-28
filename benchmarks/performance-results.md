@@ -1,0 +1,151 @@
+# Performance Benchmark Results
+
+## Test Environment
+
+- Database: PostgreSQL 18.7
+- Backend: ASP.NET Core .NET 10
+- Dataset: 100,004 candidates (Tenant 1)
+- Concurrent workers: 5
+- Total requests: 100
+
+## 100K Records – Unfiltered Search
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Successful Requests | 100 |
+| Failed Requests | 0 |
+| Average Latency | 32.24 ms |
+| Median Latency | 23.77 ms |
+| P95 Latency | 88.35 ms |
+| Throughput | 148.71 requests/second |
+| Error Rate | 0% |
+
+### Observation
+
+The Candidate Search API successfully processed 100 benchmark requests using 5 concurrent workers with a dataset of 100,004 candidates for Tenant 1.
+
+All requests completed successfully with an average latency of 32.24 ms and a P95 latency of 88.35 ms.
+
+---
+
+## 100K Records – Filtered Search
+
+### Test Configuration
+
+- Dataset: 100,004 candidates (Tenant 1)
+- Concurrent workers: 5
+- Total requests: 100
+- Filters:
+  - Location: Palakkad
+  - Gender: Female
+  - Education: B.Tech Computer Science
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Successful Requests | 100 |
+| Failed Requests | 0 |
+| Average Latency | 167.77 ms |
+| Median Latency | 177.48 ms |
+| P95 Latency | 215.50 ms |
+| Throughput | 29.08 requests/second |
+| Error Rate | 0% |
+
+### Observation
+
+The filtered search completed all 100 requests successfully. Its average latency was higher than the unfiltered search, indicating additional query-processing overhead.
+
+---
+
+## 100K Records – Filtered Search After Optimisation
+
+### Changes
+
+- Replaced `ToLower()` comparisons with PostgreSQL `ILike()`.
+- Retained case-insensitive substring matching for Location.
+- Preserved existing filters and tenant isolation.
+
+### Results
+
+| Metric | Before | After |
+|---|---:|---:|
+| Average Latency | 167.77 ms | 73.64 ms |
+| Median Latency | 177.48 ms | 64.82 ms |
+| P95 Latency | 215.50 ms | 114.67 ms |
+| Throughput | 29.08 RPS | 65.88 RPS |
+| Error Rate | 0% | 0% |
+
+### Observation
+
+The updated filtering implementation showed improved performance in the local benchmark.
+
+Average latency decreased by approximately 56.1%, while throughput increased by approximately 126.5%.
+
+All 100 requests completed successfully.
+
+---
+
+## 1 Million Records – Performance Benchmark
+
+### Test Configuration
+
+- Tenant 1: 1,000,004 candidates.
+- Tenant 2: 1 candidate.
+- Total database records: 1,000,005.
+- Concurrent workers: 5.
+- Requests per run: 100.
+- Warm-up requests: 5.
+- Page size: 100.
+- Filters: Location, gender and education.
+- Sorting: Created date, descending.
+- Optimisation: PostgreSQL `pg_trgm` extension and GIN index on the Location column.
+
+### Benchmark Results
+
+| Metric | Run 1 | Run 2 | Run 3 | Average |
+|---|---:|---:|---:|---:|
+| Average latency | 442.18 ms | 338.83 ms | 491.32 ms | 424.11 ms |
+| Median latency | 400.28 ms | 313.92 ms | 408.86 ms | 374.35 ms |
+| P95 latency | 1021.30 ms | 669.15 ms | 1136.85 ms | 942.43 ms |
+| Requests/second | 11.22 | 14.42 | 10.04 | 11.89 |
+| Error rate | 0% | 0% | 0% | 0% |
+
+### Before and After Index Optimisation
+
+Before adding the trigram index:
+- Average latency: 453.58 ms
+- P95 latency: 958.51 ms
+- Throughput: 10.14 requests/second
+
+After adding the index, the average results across three runs were:
+- Average latency: 424.11 ms
+- P95 latency: 942.43 ms
+- Throughput: 11.89 requests/second
+
+The average latency decreased by approximately 6.5%. Results varied between runs, so the improvement should be considered modest.
+
+The PostgreSQL execution plan showed that the trigram index was used for location filtering. However, the exact count query remained a significant contributor to query execution time.
+
+### Test Environment
+
+| Component | Specification |
+|---|---|
+| Processor | 13th Gen Intel Core i5-13420H |
+| RAM | 16 GB |
+| Operating System | Windows 11 Home Single Language |
+| Windows Version | 10.0.26300 |
+| Architecture | 64-bit |
+| .NET SDK | 10.0.405 |
+| PostgreSQL | 18.7 |
+| PostgreSQL Architecture | x86_64, 64-bit |
+| Python | 3.13.5 |
+| Python Requests | 2.32.4 |
+
+### Conclusion
+
+The application successfully handled 1 million candidate records. All three post-optimisation benchmark runs completed 100 requests with zero failures.
+
+The results demonstrate successful large-dataset testing while identifying the exact count query as an area for further optimisation.

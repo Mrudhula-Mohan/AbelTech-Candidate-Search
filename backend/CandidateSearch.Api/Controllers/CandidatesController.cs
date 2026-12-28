@@ -80,18 +80,22 @@ if (request.MaxAge.HasValue)
         c.DateOfBirth > earliestDateOfBirth);
 }
 
-// Apply gender filter
+// Apply case-insensitive gender filter
 if (!string.IsNullOrWhiteSpace(request.Gender))
 {
+    var gender = request.Gender.Trim();
+
     query = query.Where(c =>
-        c.Gender.ToLower() == request.Gender.Trim().ToLower());
+        EF.Functions.ILike(c.Gender, gender));
 }
 
-// Apply location filter
+// Apply case-insensitive location substring filter
 if (!string.IsNullOrWhiteSpace(request.Location))
 {
+    var location = $"%{request.Location.Trim()}%";
+
     query = query.Where(c =>
-        c.Location.ToLower().Contains(request.Location.Trim().ToLower()));
+        EF.Functions.ILike(c.Location, location));
 }
 
 // Apply multi-select education filter
