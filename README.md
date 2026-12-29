@@ -85,8 +85,10 @@ AbelTech-Candidate-Search/
 │
 ├── benchmarks/
 │   ├── benchmark_search.py
+│   ├── test_concurrent_imports.py
+│   ├── benchmark_during_imports.py
 │   └── performance-results.md
-│
+|
 └── README.md
 ```
 
@@ -184,6 +186,7 @@ Open the application in your browser:
 | POST | `/api/auth/register` | Register a new user and candidate | No |
 | POST | `/api/auth/login` | Authenticate user and generate JWT | No |
 | GET | `/api/candidates/search` | Search candidates with filters | Yes |
+| POST | `/api/candidateimports` | Import candidates for the authenticated tenant | Yes |
 
 ### Registration
 
@@ -293,6 +296,34 @@ Detailed benchmark results, hardware specifications and optimisation comparisons
 
 benchmarks/performance-results.md
 
+### Search Performance During Concurrent Imports
+
+A separate benchmark script, `benchmark_during_imports.py`, was used to evaluate candidate search performance while two tenants simultaneously imported candidate records.
+
+The test involved:
+- Two tenants importing 100 candidate records each.
+- Concurrent execution of both import operations.
+- 100 candidate search requests using 5 concurrent workers.
+- Search requests executed while the imports were in progress.
+
+**Results from one local test run:**
+
+| Metric | Result |
+|---|---:|
+| Total imported records | 200 |
+| Successful imports | 2/2 |
+| Search requests | 100 |
+| Successful search requests | 100 |
+| Average search latency | 332.85 ms |
+| Median search latency | 293.68 ms |
+| P95 latency | 711.61 ms |
+| Throughput | 14.31 RPS |
+| Search error rate | 0% |
+
+Both tenants successfully imported their records. The search API also completed all requests without errors during the concurrent imports.
+
+The results demonstrate the application's behaviour under this test workload. Performance may vary depending on the hardware and database load.
+
 ### Database Optimisation
 
 The application uses PostgreSQL indexes to improve candidate retrieval.
@@ -322,6 +353,9 @@ The following areas were tested during development:
 9. Candidate self-exclusion for authenticated users.
 10. Tenant isolation by attempting to override the tenant ID through query parameters.
 11. Performance benchmarking with approximately one million records.
+12. Concurrent candidate imports by two different tenants.
+13. Tenant data isolation after concurrent imports.
+14. Candidate search performance during simultaneous imports.
 
 ### Performance Summary
 
@@ -339,13 +373,13 @@ See `benchmarks/performance-results.md` for detailed results.
 
 ## 12. Limitations and Future Improvements
 
-- Performance testing was conducted on a local development machine with approximately one million candidate records. Testing with 10 million records remains future work.
-- Insertion duration and insertion throughput were not recorded during dataset generation.
-- Concurrent data import scenarios have not been independently benchmarked.
+- Performance testing was conducted on a local development machine with approximately one million candidate records. Testing with 10 million records remains future work due to local system resource constraints.
+- Insertion duration and throughput were measured for the concurrent 200-record import test. Insertion performance for the original one-million-record dataset generation was not recorded.
+- Concurrent imports and candidate search during simultaneous imports were tested with two tenants. Further large-scale load testing is required.
 - Tenant provisioning currently relies on separately managed invitation codes.
 - Further optimisation can be explored for complex combinations of search filters and exact count queries.
 - Automated integration and load-testing coverage can be expanded.
-- Additional administrative features, such as tenant management and candidate import workflows, can be introduced.
+- Additional administrative features, such as tenant management and enhanced candidate import management, can be introduced.
 
 ## 13. AI Tool Usage Disclosure
 
