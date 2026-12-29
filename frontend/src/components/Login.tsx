@@ -3,9 +3,10 @@ import api from "../api/axios";
 
 interface LoginProps {
   onLoginSuccess: (token: string) => void;
+  onRegisterClick: () => void;
 }
 
-function Login({ onLoginSuccess }: LoginProps) {
+function Login({ onLoginSuccess, onRegisterClick }: LoginProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -39,7 +40,7 @@ function Login({ onLoginSuccess }: LoginProps) {
     <div className="login-container">
       <form className="login-form" onSubmit={handleLogin}>
         <h1>TalentScope</h1>
-<p>Candidate Search & Recruitment Platform</p>
+        <p>Candidate Search & Recruitment Platform</p>
 
         <label>Email Address</label>
         <input
@@ -64,6 +65,17 @@ function Login({ onLoginSuccess }: LoginProps) {
         <button type="submit" disabled={loading}>
           {loading ? "Logging in..." : "Login"}
         </button>
+
+        <p className="register-footer">
+          Don't have an account?{" "}
+          <button
+            type="button"
+            className="text-button"
+            onClick={onRegisterClick}
+          >
+            Register
+          </button>
+        </p>
       </form>
     </div>
   );

@@ -438,3 +438,39 @@ tbody tr:hover {
     gap: 8px;
   }
 }
+
+/* Registration page */
+.register-form {
+  max-width: 450px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.register-footer {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.text-button {
+  width: auto;
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: #4f46e5;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.text-button:hover {
+  background: none;
+  color: #3730a3;
+  text-decoration: underline;
+}
+
+.success-message {
+  color: #15803d;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
