@@ -255,6 +255,52 @@ For multi-tenancy verification:
 
 The large synthetic performance dataset was generated directly in PostgreSQL. Refer to `benchmarks/performance-results.md` for dataset and benchmark details.
 
+### Tenant Provisioning
+
+Tenants must be provisioned in the database before users can register.
+
+Each tenant requires:
+- A unique tenant name.
+- An invitation code.
+- The SHA-256 hash of the invitation code stored in the database.
+
+Invitation codes should be generated and managed securely by the application administrator.
+
+**Generating an invitation-code hash using PowerShell:**
+
+```powershell
+$code = Read-Host "Enter invitation code"
+$bytes = [System.Text.Encoding]::UTF8.GetBytes($code)
+$hash = [Convert]::ToHexString(
+    [System.Security.Cryptography.SHA256]::HashData($bytes)
+)
+$hash
+```
+
+Use the generated hash when creating the tenant record in PostgreSQL.
+
+**Example SQL:**
+
+```sql
+INSERT INTO public."Tenants"
+("Name", "InvitationCodeHash", "CreatedAt")
+VALUES
+('Tenant One', '<TENANT_ONE_SHA256_HASH>', NOW()),
+('Tenant Two', '<TENANT_TWO_SHA256_HASH>', NOW());
+```
+
+Replace the placeholder hashes with the actual SHA-256 hashes generated for the respective invitation codes.
+
+The original invitation codes must be distributed securely to authorized users and must not be stored in the source repository.
+
+**Registering test users:**
+
+1. Provision at least two tenants in the database.
+2. Generate a separate invitation code for each tenant.
+3. Register users using the corresponding invitation codes.
+4. Log in using the registered accounts.
+5. Verify that each user can access only candidates belonging to their tenant.
+
 ## 10. Performance Testing
 
 Performance testing was conducted using a Python benchmarking script that sends concurrent requests to the candidate search API.
@@ -289,12 +335,44 @@ From the repository root:
 ```powershell
 python -m pip install requests
 python benchmarks/benchmark_search.py
+python benchmarks/test_concurrent_imports.py
 ```
 The script prompts for login credentials and obtains a JWT before sending benchmark requests.
 
 Detailed benchmark results, hardware specifications and optimisation comparisons are available in:
 
 benchmarks/performance-results.md
+
+### Reproducing Concurrent Import Tests
+
+The repository includes two additional scripts for testing concurrent imports and search performance.
+
+**1. Concurrent Multi-Tenant Import Test**
+
+This script authenticates two tenant users and simultaneously imports 100 candidate records for each tenant.
+
+```powershell
+python -m pip install requests
+python benchmarks/test_concurrent_imports.py
+```
+
+**2. Search Performance During Concurrent Imports**
+
+This script executes candidate search requests while two tenants simultaneously import candidate records.
+
+```powershell
+python benchmarks/benchmark_during_imports.py
+```
+
+**Prerequisites:**
+- PostgreSQL and the backend API must be running.
+- Two registered tenant users must be available.
+- Both users must belong to different tenants.
+- Valid login credentials must be provided when prompted.
+
+The scripts generate unique candidate names for each test run to avoid confusion with previously imported records.
+
+Detailed results are documented in `benchmarks/performance-results.md`.
 
 ### Search Performance During Concurrent Imports
 
@@ -381,13 +459,47 @@ See `benchmarks/performance-results.md` for detailed results.
 - Automated integration and load-testing coverage can be expanded.
 - Additional administrative features, such as tenant management and enhanced candidate import management, can be introduced.
 
-## 13. AI Tool Usage Disclosure
+## 13. Troubleshooting
+
+| Issue | Possible Cause | Solution |
+|---|---|---|
+| Database connection failure | PostgreSQL is not running or connection settings are incorrect. | Start PostgreSQL and verify the database connection string. |
+| Database migration fails | Database configuration or EF Core tools are missing. | Verify the connection settings and ensure EF Core tools are installed. |
+| Backend fails to start | Port 5257 is already in use. | Stop the process using the port or configure another available port. |
+| Frontend cannot connect to the API | Backend is not running or API URL configuration is incorrect. | Start the backend and verify the Axios base URL. |
+| Login returns 401 Unauthorized | Invalid credentials or expired JWT. | Verify the login credentials and authenticate again. |
+| Registration fails | Invalid invitation code, duplicate email or invalid input. | Verify the registration details and tenant invitation code. |
+| Candidate search returns no results | Filters are too restrictive or the tenant has no matching records. | Review the selected filters and verify the tenant's candidate data. |
+| Benchmark authentication fails | Incorrect test account credentials or backend unavailable. | Verify the credentials and ensure the API is running. |
+
+For further investigation, check the backend terminal output and the browser developer console for error details.
+
+## 14. Technical Decisions and Trade-offs
+
+| Technical Decision | Reason | Trade-off |
+|---|---|---|
+| JWT-based authentication | Provides stateless authentication for API requests. | Tokens must be securely stored and managed on the client side. |
+| Server-side tenant identification | Tenant ID is obtained from the authenticated user's JWT claim rather than trusting a tenant ID supplied by the client. | Requires valid authentication for protected operations. |
+| Invitation-code-based registration | Ensures that users are assigned to an existing tenant during registration. Invitation codes are stored as SHA-256 hashes. | Tenant invitation codes must be provisioned and distributed securely. |
+| Password hashing | ASP.NET Core PasswordHasher is used to avoid storing passwords in plain text. | Password verification requires additional computation. |
+| Database-side filtering and pagination | Filtering, sorting, counting and pagination are performed through database queries to reduce unnecessary data transfer and application memory usage. | Complex queries may require suitable indexes and query optimisation. |
+| PostgreSQL GIN trigram index | Improves support for substring searches using `ILIKE` on candidate locations. | Requires additional index storage and maintenance during data modifications. |
+| EF Core with Npgsql | Provides database access, entity mapping and migration support for PostgreSQL. | Generated queries and migrations still require validation and performance testing. |
+
+### Scalability Considerations
+
+- Performance testing was conducted with datasets up to approximately 1 million candidate records.
+- Concurrent imports were tested for two tenants while candidate searches were running.
+- A 10-million-record benchmark was not completed because of local system resource constraints.
+- Further improvements could include background processing for large imports, caching frequently requested data and additional query optimisation.
+
+## 15. AI Tool Usage Disclosure
 
 AI tools were used as development assistance during the project for understanding unfamiliar technologies, exploring implementation approaches, debugging, and improving documentation.
 
 The implementation, integration and testing process involved reviewing the generated suggestions, adapting them to the application and verifying functionality through local development and API testing.
 
-## 14. Project Information
+## 16. Project Information
 
 Application: TalentScope
 Category: Multi-Tenant Recruitment Management Platform
