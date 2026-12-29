@@ -224,3 +224,61 @@ Verify that candidate records imported for different tenants remain isolated and
 **Conclusion:** The search API maintained tenant-level data isolation for the tested imported records.
 
 **Note:** Both tenant import requests were launched concurrently using Python's ThreadPoolExecutor. Both completed successfully, importing 100 records per tenant. The test demonstrated concurrent imports and successful tenant-specific data isolation. These measurements represent one local test run and may vary across environments.
+
+## Search Performance During Concurrent Imports
+
+### Objective
+Evaluate candidate search API performance while two tenants simultaneously import candidate records.
+
+### Test Configuration
+- Tenant count: 2
+- Records imported per tenant: 100
+- Total imported records: 200
+- Search requests: 100
+- Concurrent search workers: 5
+- Search filters: Location, gender and education
+- Pagination: Page 1, page size 100
+
+### Concurrent Import Results
+
+| Metric | Tenant 1 | Tenant 2 |
+|---|---:|---:|
+| Records imported | 100 | 100 |
+| Import duration | 0.209 seconds | 0.263 seconds |
+| Status | Success | Success |
+
+### Search Performance Results
+
+| Metric | Result |
+|---|---:|
+| Total requests | 100 |
+| Successful requests | 100 |
+| Failed requests | 0 |
+| Average latency | 332.85 ms |
+| Median latency | 293.68 ms |
+| P95 latency | 711.61 ms |
+| Requests per second | 14.31 |
+| Error rate | 0% |
+| Benchmark duration | 6.987 seconds |
+
+### Conclusion
+The candidate search API successfully handled 100 search requests while two tenants concurrently imported 200 candidate records. All imports and search requests completed successfully without errors or timeouts.
+
+These results represent one benchmark run on the local development environment. Performance may vary depending on hardware, database size and system load.
+
+## Benchmark Environment
+
+The performance tests were conducted on the following local development environment:
+
+| Component | Specification |
+|---|---|
+| Processor | 13th Gen Intel Core i5-13420H |
+| RAM | 15.71 GB |
+| Operating System | Microsoft Windows 11 Home Single Language |
+| Storage Capacity | 261.25 GB |
+| Available Storage During Inspection | 20.68 GB |
+| File System | NTFS |
+| .NET SDK | 10.0.405 |
+| PostgreSQL | 18.7 (64-bit, x86_64) |
+
+All benchmark measurements were collected using a local PostgreSQL database and locally hosted backend API. Results may vary depending on hardware, database size and system load.
