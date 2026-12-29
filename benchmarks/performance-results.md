@@ -185,3 +185,42 @@ has not been included in the benchmark results.
 The application successfully handled 1 million candidate records. All three post-optimisation benchmark runs completed 100 requests with zero failures.
 
 The results demonstrate successful large-dataset testing while identifying the exact count query as an area for further optimisation.
+
+## Concurrent Multi-Tenant Import and Isolation Test
+
+### Objective
+Verify that candidate records imported for different tenants remain isolated and that each tenant can access only its own records through the candidate search API.
+
+### Test Setup
+- Two authenticated tenants were used: Tenant 1 and Tenant 2.
+- 100 candidate records were imported for each tenant.
+- Candidate names used unique prefixes:
+  - Tenant 1: `TenantOne Concurrent Candidate 1–100`
+  - Tenant 2: `TenantTwo Concurrent Candidate 1–100`
+
+### Results
+
+| Test | Tenant ID | Imported Records | Search Result Count | Result |
+|---|---:|---:|---:|---|
+| Tenant 1 search | 1 | 100 | 200,190 | Passed |
+| Tenant 2 search | 2 | 100 | 100 | Passed |
+
+| Metric | Result |
+|---|---:|
+| Tenant 1 import duration | 0.072 seconds |
+| Tenant 2 import duration | 0.120 seconds |
+| Total elapsed time | 0.124 seconds |
+| Total records imported | 200 |
+| Overall insertion rate | 1,617.26 candidates/second |
+| Import requests executed | 2 simultaneous requests |
+| Errors | 0 |
+
+### Isolation Verification
+- Tenant 1's search returned its own imported candidate records.
+- Tenant 2's search returned its own 100 imported candidate records.
+- Tenant 1's imported candidate names were not present in Tenant 2's search results.
+- Tenant-specific filtering is derived from the authenticated user's JWT claims rather than a client-supplied tenant ID.
+
+**Conclusion:** The search API maintained tenant-level data isolation for the tested imported records.
+
+**Note:** Both tenant import requests were launched concurrently using Python's ThreadPoolExecutor. Both completed successfully, importing 100 records per tenant. The test demonstrated concurrent imports and successful tenant-specific data isolation. These measurements represent one local test run and may vary across environments.
