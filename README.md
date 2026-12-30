@@ -301,11 +301,33 @@ The original invitation codes must be distributed securely to authorized users a
 4. Log in using the registered accounts.
 5. Verify that each user can access only candidates belonging to their tenant.
 
+## Demo Login and Reviewer Access
+
+Demo login credentials are not included in this repository. Reviewers can create their own test tenants and user accounts using the tenant provisioning process described in Section 9.
+
+### Getting Started
+
+1. Set up PostgreSQL and configure the backend connection settings.
+2. Apply the database migrations.
+3. Follow the Tenant Provisioning instructions in Section 9 to create at least two tenants.
+4. Generate separate invitation codes for the tenants and store their SHA-256 hashes in the database.
+5. Start the backend and frontend applications.
+6. Open the application at `http://localhost:5173`.
+7. Register users using the respective tenant invitation codes.
+8. Log in with the registered accounts to access the candidate search dashboard.
+
+### Testing Multi-Tenant Isolation
+
+Use the two registered accounts to verify that:
+- Each user can access only their own tenant's candidate records.
+- Candidate searches remain restricted to the authenticated tenant.
+- Modifying the tenant ID through request parameters does not expose another tenant's data.
+
+This setup allows reviewers to independently create test accounts and verify the application's authentication and multi-tenant functionality without requiring pre-configured demo credentials.
+
 ## 10. Performance Testing
 
 Performance testing was conducted using a Python benchmarking script that sends concurrent requests to the candidate search API.
-
-
 
 ### Test Configuration
 
